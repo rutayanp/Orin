@@ -1,0 +1,38 @@
+name: Orin CI
+on:
+  pull_request:
+  push:
+    branches: [main, foundation]
+permissions:
+  contents: read
+jobs:
+  documentation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify architecture documents
+        run: |
+          for f in ARCHITECTURE.md REQUIREMENTS.md ROADMAP.md AGENTS.md docs/TESTING.md docs/adr/0001-foundation.md program.md; do
+            test -s "$f" || exit 1
+          done
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.85.1 --profile minimal --component clippy,rustfmt
+      - name: Compile
+        run: cargo +1.85.1 build --workspace --all-targets
+      - name: Lint
+        run: cargo +1.85.1 clippy --workspace --all-targets -- -D warnings
+      - name: Unit and integration tests
+        run: cargo +1.85.1 test --workspace --all-targets
+      - name: Additional verification
+        run: |
+          if test -f scripts/ci.sh; then
+            bash scripts/ci.sh
+          fi
+          if test -d verification; then
+            test -f scripts/ci.sh
+          fi
