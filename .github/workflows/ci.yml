@@ -12,25 +12,27 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Verify architecture documents
         run: |
-          for f in ARCHITECTURE.md REQUIREMENTS.md ROADMAP.md AGENTS.md docs/TESTING.md docs/adr/0001-foundation.md; do
+          for f in ARCHITECTURE.md REQUIREMENTS.md ROADMAP.md AGENTS.md docs/TESTING.md docs/adr/0001-foundation.md program.md; do
             test -s "$f" || exit 1
           done
-  tests:
+  rust:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Determine implementation status
-        id: scope
-        shell: bash
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.85.1 --profile minimal --component clippy,rustfmt
+      - name: Compile
+        run: cargo +1.85.1 build --workspace --all-targets
+      - name: Lint
+        run: cargo +1.85.1 clippy --workspace --all-targets -- -D warnings
+      - name: Unit and integration tests
+        run: cargo +1.85.1 test --workspace --all-targets
+      - name: Additional verification
         run: |
-          if [[ -d backend || -d tests || -f pyproject.toml || -f compose.yaml ]]; then
-            echo "implemented=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "implemented=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Documentation-only phase; application tests not yet implemented."
+          if test -f scripts/ci.sh; then
+            bash scripts/ci.sh
           fi
-      - name: Require test runner once implementation begins
-        if: steps.scope.outputs.implemented == 'true'
-        run: |
-          test -f scripts/ci.sh
-          bash scripts/ci.sh
+          if test -d verification; then
+            test -f scripts/ci.sh
+          fi
