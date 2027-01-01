@@ -4,8 +4,8 @@ work=$(mktemp -d)
 name=orin-model-$$
 trap 'docker rm -f "$name" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
 curl -fsSL --retry 3 --max-time 120 -o "$work/model.gguf" \
-  https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf
-echo "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  $work/model.gguf" | sha256sum -c -
+  https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf
+echo "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e  $work/model.gguf" | sha256sum -c -
 cp dsh/household.gbnf "$work/"
 chmod 755 "$work"
 chmod 644 "$work"/*

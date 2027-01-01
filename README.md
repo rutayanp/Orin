@@ -18,7 +18,7 @@ Each invocation uses a fresh workspace and session. Use synthetic inputs only un
 
 ## Local household integration
 
-Run `cargo +1.85.1 build --workspace --all-targets` and then `ORIN_REAL=1 bash scripts/ci.sh` on an isolated Linux test machine with Docker, jq, curl, zstd and tar. Hosted CI runs both. Setup downloads dependencies, Lean and a SHA-256 checked Qwen2.5 0.5B Instruct GGUF. Model execution uses a network namespace with loopback only. No model weights are committed.
+Run `cargo +1.85.1 build --workspace --all-targets` and then `ORIN_REAL=1 bash scripts/ci.sh` on an isolated Linux test machine with Docker, jq, curl, zstd and tar. Hosted CI runs both. Setup downloads dependencies, Lean and a SHA-256 checked Qwen2.5 1.5B Instruct GGUF. Model execution uses a network namespace with loopback only. No model weights are committed.
 
 For a trusted synthetic test, use the llama.cpp settings from scripts/real.sh with the household grammar. Pass the running model container name to `bash scripts/propose.sh NAME` and supply one request on stdin. The result is an untrusted JSON proposal. Supported operations are add, list, complete and clarify. Clarification never writes. The grammar currently covers simple English labels only.
 
