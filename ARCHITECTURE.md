@@ -1,15 +1,15 @@
 # Orin — architecture specification
-Status: Proposed, pending owner approval. No implementation implied.
+See program.md and ADR 0002 for the approved Rust-first and DSH decisions. Remaining proposals require validation.
 
 ## Scope and invariants
-Local-first personal assistant on Jetson Orin Nano 8GB, developed in Linux containers on a laptop. Native iPhone thin client supports voice, text, photos, files, share sheet, manual correction and accessible visual feedback. No paid AI APIs. No RAG without a demonstrated retrieval gap. Personal data survives model replacement. No arbitrary agent shell access. Python application logic; C++/CUDA native inference. Owner is architecture gatekeeper.
+Local-first personal assistant on Jetson Orin Nano 8GB, developed on hosted Linux runners. Native iPhone thin client supports voice, text, photos, files, share sheet, manual correction and accessible visual feedback. No paid AI APIs. No RAG without a demonstrated retrieval gap. Personal data survives model replacement. No arbitrary agent shell access. Rust application logic; C++/CUDA native inference. Owner is architecture gatekeeper.
 
 ## System boundaries
 ```mermaid
 flowchart TD
-  Phone[iPhone SwiftUI] --> API[FastAPI authenticated API]
+  Phone[iPhone SwiftUI] --> API[Rust authenticated API]
   API --> Media[Whisper / OCR / document extraction]
-  Media --> Agent[OpenClaw adapter]
+  Media --> Agent[DeepSeek Harness]
   API --> Agent
   Agent --> Model[Local llama.cpp: Nemotron or Qwen]
   Agent --> Tools[Validated domain tools]
@@ -21,11 +21,11 @@ flowchart TD
   API --> Piper[Piper speech synthesis]
   API --> DB
 ```
-The API is the only client-facing server. OpenClaw and inference endpoints remain private. Domain tools own all mutations; agent output is untrusted. Scheduler runs independently of inference. Start with a modular Python application and one scheduler worker, separate OpenClaw and inference processes only as required by runtime boundaries. No microservice fleet.
+The API is the only client-facing server. DSH and inference endpoints remain private. Domain tools own all mutations; agent output is untrusted. Scheduler runs independently of inference. Start with a modular Rust application and one scheduler worker, separate DSH and inference processes only as required by runtime boundaries. No microservice fleet.
 
 ## Component contracts
 - Model adapter: generate(messages, tool schemas, deadline) -> typed tool calls or text; model profile owns template, quantization, context and parsing. Reject malformed calls. Mock provider for tests; no cloud fallback.
-- Agent adapter: handle(session, normalized input, allowed tools) -> response and action references. OpenClaw integration mechanism and version require a spike; do not assume its tool protocol.
+- Agent adapter: handle(session, normalized input, allowed tools) -> response and action references. DSH is the sole harness. The initial isolated SDK adapter supports text only. Domain tool access requires separate authorization and validation.
 - Speech: transcribe(audio, language hint) -> text; synthesize(text, voice) -> audio. whisper.cpp and Piper server-side. Start with bounded recordings, add streaming after profiling.
 - Documents: extract(blob, media type) -> text, page/region provenance and confidence where available. OCR candidate Tesseract; evaluate alternatives on ARM64. Optional VLM loaded on demand only after measured need.
 - Domain tools: typed input/output, explicit resource IDs, authorization, idempotency, optimistic version checks and structured errors. No direct SQL from agent. Reads precede ambiguous updates; ask clarification rather than guess.
@@ -70,7 +70,7 @@ Unit tests for domain validation, timezones/DST, money, undo and deduplication. 
 3. SQLite relational state plus event audit (not full event sourcing).
 4. Terminal-only administration and private VPN remote access approved by owner; mTLS enrollment, storage encryption and VPN implementation details remain proposed.
 5. Explicit confirmation for uncertain receipt matches and bulk changes.
-6. Model and OpenClaw versions selected by compatibility spike and benchmark.
+6. Model and DSH versions selected by compatibility spike and benchmark.
 7. Notification behavior, iOS signing and retention policy require separate review.
 
 ## Architectural evolvability and workload control
@@ -78,7 +78,7 @@ Owner-approved direction: avoiding structural retrofits, independent computation
 
 Proposed workload contract: initialize, readiness/health, execute with deadline and cancellation, drain/shutdown, resource metrics, and load/unload where applicable. Each workload has configurable concurrency and resource policy. Cancellation must report whether work actually stopped; isolate native runtimes in processes when required for bounded recovery. Initial implementation may use simple adapters and bounded queues, not a generalized distributed scheduler. Critical scheduling, authentication and persistence must remain available under inference failure or overload. Prioritize critical services, reject or defer heavy work under resource pressure, and test recovery. Never rely on GPU memory limits that the platform cannot enforce.
 
-Stable versioned API and domain contracts separate clients, orchestration, inference, persistence and hardware. Use additive compatible changes where practical, explicit migrations and backup/restore for incompatible changes. Model-specific behavior belongs in adapters; domain state is model-independent. New tools must declare typed contracts, permissions and side effects. Future extensions require review and regression tests. No mandatory plugin framework or event bus initially.
+Stable versioned API and domain contracts separate clients, orchestration, inference, persistence and hardware. Use additive compatible changes where practical, explicit migrations and backup/restore for incompatible changes. Model-specific behavior belongs in adapters; domain state is model-independent. New tools must declare typed contracts, permissions and side effects. Future extensions require review and regression tests. DSH plugins stay inside the harness boundary.
 
 Optimization policy: establish baseline measurements, identify bottleneck, propose targeted change, compare correctness and p50/p95 latency, peak memory and throughput, retain rollback. Do not optimize unmeasured bottlenecks or sacrifice security. Acceptance includes replacing a mock inference provider without domain changes, independently stopping a workload without losing reminders or committed data, and overload/restart tests. Detailed lifecycle API, resource policies and compatibility strategy remain proposals for gatekeeper review.
 

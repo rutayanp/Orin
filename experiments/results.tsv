@@ -1,3 +1,4 @@
 experiment	commit	objective	evidence	decision
 000	6ed8f9acf7bf52ba71b022198ad8f7cfd6e827be	Rust lifecycle baseline	GitHub Actions run 49040866769 success; Lean not yet run	baseline
 001	pending	Exhaustive transition conformance across all 30 state-event pairs	Await candidate CI	pending
+002	pending	DSH alone completes a synthetic turn without external network or advertised tools	Baseline has no agent runtime. Run bash scripts/ci.sh on hosted Linux and verify exact response.	pending
