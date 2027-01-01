@@ -68,3 +68,27 @@ fn only_one_writer_commits_from_a_shared_snapshot() {
     drop(db);
     std::fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn contextual_completion_and_compensating_undo() {
+    let mut db = open(":memory:").unwrap();
+    for (revision, name) in ["milk", "bread", "eggs"].into_iter().enumerate() {
+        let p = add(name);
+        apply(&mut db, "home", name, revision as i64, &p, Some(&p)).unwrap();
+    }
+    let bulk = Proposal { op: Op::CompleteExcept, ..add("Bread") };
+    let missing = Proposal { op: Op::CompleteExcept, ..add("pear") };
+    assert!(apply(&mut db, "home", "bulk", 3, &missing, Some(&missing)).is_err());
+    assert!(apply(&mut db, "home", "bulk", 2, &bulk, Some(&bulk)).is_err());
+    assert!(apply(&mut db, "home", "bulk", 3, &bulk, None).is_err());
+    let result = apply(&mut db, "home", "bulk", 3, &bulk, Some(&bulk)).unwrap();
+    assert_eq!(result.items, ["bread"]);
+    let old = Proposal { op: Op::Undo, ..add("eggs") };
+    assert!(apply(&mut db, "home", "back", 4, &old, Some(&old)).is_err());
+    let undo = Proposal { op: Op::Undo, ..add("bulk") };
+    let restored = apply(&mut db, "home", "back", 4, &undo, Some(&undo)).unwrap();
+    assert_eq!(restored.revision, 5);
+    assert_eq!(restored.items, ["bread", "eggs", "milk"]);
+    assert_eq!(apply(&mut db, "home", "back", 4, &undo, Some(&undo)).unwrap(), restored);
+    assert!(apply(&mut db, "home", "again", 4, &undo, Some(&undo)).is_err());
+}
