@@ -31,3 +31,9 @@ Lean checks the abstract revision rule. Rust tests separately exercise transacti
 ### Contextual list operations
 
 The trusted CLI accepts `complete_except` with the item to keep and `undo` with the latest mutation request ID in the item field. Both require independent approval against the displayed revision. A missing exception fails without clearing anything. Undo restores the previous snapshot as a new revision and preserves the audit history. These operations are outside the model grammar.
+
+### One-shot reminder queue
+
+Use `orin-reminders DATABASE SCOPE schedule APPROVAL_FILE` with a JSON object on stdin such as `{"id":"tea","message":"Check tea","due":1893456000}`. Supply a separately confirmed copy through the approval file. Times are UTC Unix seconds. Reusing an ID with different content fails.
+
+A trusted worker calls `orin-reminders DATABASE SCOPE claim` to poll. It receives null or one due reminder with an attempt number. After successful delivery, call `orin-reminders DATABASE SCOPE ack ID ATTEMPT` within 30 seconds. A missed lease allows redelivery, including after restart. Deduplicate by scope and ID at the receiver. These commands supply durable state only. No background daemon, device notification transport or natural-language date parser runs yet.

@@ -28,3 +28,20 @@ theorem missingUnchanged (items : List Nat) (key : Nat) (h : key ∉ items) :
 theorem exceptionSurvives (items : List Nat) (key : Nat) (h : key ∈ items) :
     key ∈ keepExcept items key := by
   simp [keepExcept, h]
+
+def eligible (due untilTime now : Nat) (done : Bool) : Prop :=
+  done = false ∧ due ≤ now ∧ untilTime ≤ now
+
+theorem noEarly (due untilTime now : Nat) (done : Bool) (h : now < due) :
+    ¬ eligible due untilTime now done := by
+  intro e
+  exact Nat.not_le_of_gt h e.2.1
+
+theorem exclusiveLease (due now t : Nat) (h : t < now + 30) :
+    ¬ eligible due (now + 30) t false := by
+  intro e
+  exact Nat.not_le_of_gt h e.2.2
+
+theorem deliveredTerminal (due untilTime now : Nat) :
+    ¬ eligible due untilTime now true := by
+  simp [eligible]

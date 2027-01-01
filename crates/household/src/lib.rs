@@ -1,5 +1,6 @@
 //! Trusted caller supplies scope, request ID, expected revision and approval.
 //! Never derive those fields from the model's response.
+pub mod reminders;
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
@@ -53,6 +54,7 @@ pub fn open(path: &str) -> Result<Connection> {
            created_utc TEXT DEFAULT CURRENT_TIMESTAMP,
            PRIMARY KEY(scope,request), UNIQUE(scope,category,revision));",
     )?;
+    reminders::init(&db)?;
     Ok(db)
 }
 
