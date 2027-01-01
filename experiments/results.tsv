@@ -2,3 +2,5 @@ experiment	commit	objective	evidence	decision
 000	6ed8f9acf7bf52ba71b022198ad8f7cfd6e827be	Rust lifecycle baseline	GitHub Actions run 49040866769 success; Lean not yet run	baseline
 001	pending	Exhaustive transition conformance across all 30 state-event pairs	Await candidate CI	pending
 002	ee0bd201f1ccc242b1fc3dd1ccc0c28ba18e0756	DSH alone completes a synthetic turn without external network or advertised tools	Hosted Ubuntu, bash scripts/ci.sh, Actions 53066509440: 1 loopback completion, exact reply, 0 advertised tools, 3 Rust tests passed. Run 53066351219 failed native loading before Linux image fix. No real model or Jetson measurements.	keep
+003	pending	Real CPU Qwen through isolated DSH returns the exact add milk proposal	Baseline synthetic only. Require checksum, no external route and exact JSON.	pending
+004	pending	Confirmed shopping and todo commands persist in SQLite	Require correct final state, replay safety, stale write rejection and isolation under concurrent writers.	pending
