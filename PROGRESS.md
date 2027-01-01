@@ -17,3 +17,9 @@ Next: reconcile sealed documentation with Rust-first mandate, establish protecte
 ## DSH text adapter
 
 [Run 53066509440](https://github.com/rutayanp/Orin/actions/runs/53066509440) passed on hosted Linux with SDK 0.3.0rc2 and a synthetic loopback model. The adapter runs independently with external networking disabled. Local model behavior, ARM64, domain tool dispatch and speech remain unverified.
+
+## Real local inference and household lists
+
+[Hosted Linux run 53067738013](https://github.com/rutayanp/Orin/actions/runs/53067738013) verified two synthetic requests through DSH and llama.cpp with Qwen2.5 1.5B Instruct Q4_K_M. The 0.5B model failed the second request. Keep the larger model for this test. The first proposal took about six seconds including adapter startup, with the model already loaded. This is one observation on a hosted CPU.
+
+Rust accepts separate, trusted approval for changes. Tests cover scoped lists, completion, stale writes, concurrent writers, replay and opening SQLite from separate processes. Lean proves only the abstract approval and revision rule. Real inference covered additions. Reading and completing used typed inputs. Authentication, encrypted storage, speech, undo, scheduling, ARM64, iPhone and hardware validation remain open.

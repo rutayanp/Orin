@@ -1,0 +1,4 @@
+root ::= "{\"op\":\"" op "\",\"list\":\"" category "\",\"item\":\"" item "\"}"
+op ::= "add" | "complete" | "list" | "clarify"
+category ::= "shopping" | "todo"
+item ::= [a-zA-Z0-9 '-]{0,80}
