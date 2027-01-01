@@ -20,6 +20,9 @@ pub enum Op {
     Complete,
     List,
     Clarify,
+    #[serde(rename = "complete_except")]
+    CompleteExcept,
+    Undo,
 }
 
 #[derive(Debug, Deserialize, Serialize, PartialEq)]
@@ -113,13 +116,53 @@ pub fn apply(
         if revision != expected {
             return Err("stale revision".into());
         }
-        let sql = match proposal.op {
-            Op::Add => "INSERT INTO items(scope,category,label) VALUES(?,?,?)",
-            Op::Complete => "DELETE FROM items WHERE scope=? AND category=? AND label=?",
+        match proposal.op {
+            Op::Undo => {
+                let target: String = tx.query_row(
+                    "SELECT request FROM events WHERE scope=? AND category=? AND revision=?",
+                    params![scope, category, revision], |row| row.get(0),
+                )?;
+                if target != *label {
+                    return Err("undo target is not current".into());
+                }
+                let previous = if revision == 1 {
+                    Vec::new()
+                } else {
+                    let json: String = tx.query_row(
+                        "SELECT result FROM events WHERE scope=? AND category=? AND revision=?",
+                        params![scope, category, revision - 1], |row| row.get(0),
+                    )?;
+                    serde_json::from_str::<Snapshot>(&json)?.items
+                };
+                tx.execute("DELETE FROM items WHERE scope=? AND category=?", [scope, category])?;
+                for item in previous {
+                    tx.execute("INSERT INTO items(scope,category,label) VALUES(?,?,?)",
+                        params![scope, category, item])?;
+                }
+            }
+            Op::CompleteExcept => {
+                let exists: bool = tx.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM items WHERE scope=? AND category=? AND label=?)",
+                    params![scope, category, label], |row| row.get(0),
+                )?;
+                if !exists || tx.execute(
+                    "DELETE FROM items WHERE scope=? AND category=? AND label<>?",
+                    params![scope, category, label],
+                )? == 0 {
+                    return Err("missing exception or nothing to complete".into());
+                }
+            }
+            Op::Add | Op::Complete => {
+                let sql = if proposal.op == Op::Add {
+                    "INSERT INTO items(scope,category,label) VALUES(?,?,?)"
+                } else {
+                    "DELETE FROM items WHERE scope=? AND category=? AND label=?"
+                };
+                if tx.execute(sql, params![scope, category, label])? != 1 {
+                    return Err("item not found".into());
+                }
+            }
             _ => return Err("invalid operation".into()),
-        };
-        if tx.execute(sql, params![scope, category, label])? != 1 {
-            return Err("item not found".into());
         }
         revision = revision.checked_add(1).ok_or("revision exhausted")?;
     }

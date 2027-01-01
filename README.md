@@ -27,3 +27,7 @@ The Rust process reads that proposal on stdin. Its separate positional arguments
 Reads return pending items and the current revision. Mutations require an exact approval and current revision. Replaying the same request returns the original receipt. After a conflict, read again and reconfirm. Completing an item removes it from the active list. The unencrypted test database includes event history and snapshots. Use synthetic data only.
 
 Lean checks the abstract revision rule. Rust tests separately exercise transaction behavior. CPU integration does not establish Jetson speed, model accuracy on general requests, or production readiness.
+
+### Contextual list operations
+
+The trusted CLI accepts `complete_except` with the item to keep and `undo` with the latest mutation request ID in the item field. Both require independent approval against the displayed revision. A missing exception fails without clearing anything. Undo restores the previous snapshot as a new revision and preserves the audit history. These operations are outside the model grammar.
