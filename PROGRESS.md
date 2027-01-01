@@ -13,3 +13,7 @@ Owner notification policy: completion only. Update this dashboard after each eng
 | iPhone and deployment | Pending verification | No acceptance evidence yet |
 
 Next: reconcile sealed documentation with Rust-first mandate, establish protected verification harness, implement and test lifecycle primitives. Record experiment outcomes and links here. Hardware and iOS acceptance must be measured, not assumed.
+
+## DSH text adapter
+
+[Run 53066509440](https://github.com/rutayanp/Orin/actions/runs/53066509440) passed on hosted Linux with SDK 0.3.0rc2 and a synthetic loopback model. The adapter runs independently with external networking disabled. Local model behavior, ARM64, domain tool dispatch and speech remain unverified.
