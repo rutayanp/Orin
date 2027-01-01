@@ -16,3 +16,7 @@ Never weaken tests, proofs or security to pass. Do not alter sealed architecture
 
 ## Cloud execution
 Use GitHub API commits and hosted Actions runners for compilation, Lean proofs, tests, container builds and experiment evidence. Use hosted macOS runners with Xcode for native iOS builds and simulator tests; use ARM64 Linux runners or emulation for architecture compatibility. Prefer bounded jobs and free runner allowances; do not enable paid resources without authorization. Retrieve actual CI outcomes and logs before accepting experiments. A simulator or emulated CPU is not evidence of physical iPhone or Jetson GPU acceptance. Record unavailable hardware validation separately and continue all eligible cloud work without contacting the owner.
+
+## Standing merge authorization
+
+The owner authorized merging follow-up Orin implementation PRs when all tests pass. Review the diff and actual hosted results for the current head, verify the base is current, and merge only the checked head. Preserve required reviews and branch protections. This authorization does not change the architecture or authorize deployment, paid resources or access to personal data.
