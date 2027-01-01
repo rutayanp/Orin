@@ -10,7 +10,7 @@ For a local model, start a trusted inference container named orin-model with `--
 
 ```sh
 printf '%s\n' 'What is 2 plus 2?' | docker run --rm -i --network container:orin-model \
-  --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp:mode=1777 \
+  --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp:exec,nosuid,nodev,mode=1777 \
   orin-dsh python adapter.py
 ```
 
