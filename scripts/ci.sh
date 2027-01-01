@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+  cargo +1.85.1 fmt -p orin-household
+fi
 docker build -t orin-dsh dsh
 docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
   --read-only --tmpfs /tmp:exec,nosuid,nodev,mode=1777 --pids-limit 128 --memory 1536m \

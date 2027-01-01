@@ -15,3 +15,15 @@ printf '%s\n' 'What is 2 plus 2?' | docker run --rm -i --network container:orin-
 ```
 
 Each invocation uses a fresh workspace and session. Use synthetic inputs only until hardware and privacy checks are complete. This prototype has no household tools or persistent conversation history.
+
+## Local household integration
+
+Run `cargo +1.85.1 build --workspace --all-targets` and then `ORIN_REAL=1 bash scripts/ci.sh` on an isolated Linux test machine with Docker, jq, curl, zstd and tar. Hosted CI runs both. Setup downloads dependencies, Lean and a SHA-256 checked Qwen2.5 0.5B Instruct GGUF. Model execution uses a network namespace with loopback only. No model weights are committed.
+
+For a trusted synthetic test, use the llama.cpp settings from scripts/real.sh with the household grammar. Pass the running model container name to `bash scripts/propose.sh NAME` and supply one request on stdin. The result is an untrusted JSON proposal. Supported operations are add, list, complete and clarify. Clarification never writes. The grammar currently covers simple English labels only.
+
+The Rust process reads that proposal on stdin. Its separate positional arguments are a private database path, authorized scope, request ID, expected list revision and optional approval file. A trusted caller must supply the authenticated scope and independently confirmed action. Never copy model output into an approval automatically. Only the isolated test supplies fixture approvals. Use a private directory and umask 077. The local CLI has no network service or authentication layer.
+
+Reads return pending items and the current revision. Mutations require an exact approval and current revision. Replaying the same request returns the original receipt. After a conflict, read again and reconfirm. Completing an item removes it from the active list. The unencrypted test database includes event history and snapshots. Use synthetic data only.
+
+Lean checks the abstract revision rule. Rust tests separately exercise transaction behavior. CPU integration does not establish Jetson speed, model accuracy on general requests, or production readiness.

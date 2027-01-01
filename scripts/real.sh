@@ -21,9 +21,7 @@ for attempt in {1..45}; do
   sleep 1
 done
 propose() {
-  printf '%s\n' "$1" | timeout 90 docker run --rm -i --network "container:$name" \
-    --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp:exec,nosuid,nodev,mode=1777 \
-    --pids-limit 128 --memory 1536m orin-dsh python adapter.py --household
+  printf '%s\n' "$1" | bash scripts/propose.sh "$name"
 }
 start=$SECONDS
 proposal=$(propose "Add milk to my shopping list")
@@ -43,8 +41,10 @@ for replay in 1 2; do
 done
 echo '{"op":"list","list":"shopping","item":""}' |
   "$tool" "$state/db" home read 0 | jq -e '. == {"revision":1,"items":["milk"]}'
+task=$(propose "Add laundry to my todo list")
+echo "Synthetic task proposal: $task"
 echo '{"op":"add","list":"todo","item":"laundry"}' > "$state/task"
-"$tool" "$state/db" home req2 0 "$state/task" < "$state/task" |
+"$tool" "$state/db" home req2 0 "$state/task" <<< "$task" |
   jq -e '. == {"revision":1,"items":["laundry"]}'
 echo '{"op":"complete","list":"todo","item":"laundry"}' > "$state/done"
 "$tool" "$state/db" home req3 1 "$state/done" < "$state/done" |
